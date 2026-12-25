@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+android {
+    namespace 'com.ambaclip'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.ambaclip'
+        minSdk 29
+        targetSdk 34
+        versionCode 12
+        versionName '1.0'
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    // Kunci tanda tangan tidak disimpan di repo, tapi di GitHub Secrets
+    def keystorePath = System.getenv('KEYSTORE_FILE')
+    signingConfigs {
+        ambaclip {
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias 'ambaclip'
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig keystorePath ? signingConfigs.ambaclip : signingConfigs.debug
+            minifyEnabled false
+        }
+    }
+    applicationVariants.all { variant ->
+        if (variant.buildType.name == 'release') {
+            variant.outputs.all { outputFileName = 'AmbaClip.apk' }
+        }
+    }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+    packagingOptions { jniLibs { useLegacyPackaging = true } }
+}
+dependencies {
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'io.github.junkfood02.youtubedl-android:library:0.18.1'
+    implementation 'io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1'
+}

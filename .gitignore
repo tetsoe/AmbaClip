@@ -1,0 +1,4 @@
+*.keystore
+RAHASIA*
+build/
+.gradle/
